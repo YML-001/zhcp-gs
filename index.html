@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>慧学工 · 学生综合测评 — 自定义公示功能原型导航</title>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<style>
+  :root{
+    --primary:#2563eb;--primary-700:#1d4ed8;--primary-50:#eff6ff;--primary-100:#dbeafe;
+    --bg:#f1f5f9;--surface:#fff;--text:#0f172a;--text-2:#334155;--muted:#64748b;--muted-2:#94a3b8;
+    --border:#e7ecf3;--border-2:#cbd5e1;
+    --success:#059669;--success-bg:#ecfdf5;--warning:#d97706;--warning-bg:#fffbeb;
+    --danger:#dc2626;--danger-bg:#fef2f2;--info:#0891b2;--info-bg:#ecfeff;--violet:#7c3aed;
+    --radius:14px;--radius-sm:9px;--shadow-sm:0 1px 2px rgba(15,23,42,.05),0 1px 3px rgba(15,23,42,.04);
+    --shadow-md:0 8px 28px rgba(15,23,42,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Hiragino Sans GB","Segoe UI",sans-serif;
+    background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  svg{display:block}
+  .icon{width:18px;height:18px;stroke-width:2}.icon-sm{width:15px;height:15px;stroke-width:2}.icon-lg{width:26px;height:26px;stroke-width:2}
+  /* 顶栏 */
+  .topbar{height:62px;background:rgba(255,255,255,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);
+    display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:50}
+  .brand{display:flex;align-items:center;gap:11px;font-weight:700;font-size:16px}
+  .brand .logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#3b82f6,#1e40af);color:#fff;display:flex;align-items:center;justify-content:center}
+  .brand small{display:block;font-size:11px;font-weight:400;color:var(--muted);margin-top:1px}
+  .topnav{display:flex;gap:4px}
+  .topnav a{padding:8px 13px;border-radius:9px;font-size:13px;color:var(--muted);font-weight:500}
+  .topnav a:hover{background:var(--bg);color:var(--text)}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px 36px}
+  /* Hero */
+  .hero{padding:26px 0 16px;text-align:center}
+  .hero .tag{display:inline-flex;align-items:center;gap:7px;background:var(--primary-50);color:var(--primary-700);
+    border:1px solid var(--primary-100);padding:5px 13px;border-radius:999px;font-size:12px;font-weight:600;margin-bottom:11px}
+  .hero h1{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.25}
+  .hero h1 .hl{background:linear-gradient(120deg,#2563eb,#7c3aed);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{color:var(--muted);font-size:13.5px;max-width:640px;margin:8px auto 0;line-height:1.65}
+  .hero-stats{display:flex;justify-content:center;gap:10px;margin-top:15px;flex-wrap:wrap}
+  .hs{background:#fff;border:1px solid var(--border);border-radius:12px;padding:9px 17px;box-shadow:var(--shadow-sm);min-width:100px}
+  .hs .v{font-size:20px;font-weight:800;color:var(--primary);font-variant-numeric:tabular-nums}
+  .hs .l{font-size:11.5px;color:var(--muted);margin-top:1px}
+  /* 约束高亮 */
+  .keynote{display:flex;align-items:center;gap:10px;background:linear-gradient(120deg,#fffbeb,#fff);border:1px solid #fde68a;
+    border-radius:12px;padding:10px 14px;margin:13px auto 0;max-width:700px}
+  .keynote .ic{width:32px;height:32px;border-radius:9px;background:var(--warning-bg);color:var(--warning);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .keynote .ic .icon{width:16px;height:16px}
+  .keynote b{color:#7c4a04}.keynote span{color:#92651b;font-size:12.5px;line-height:1.5}
+  /* 区块 */
+  section{margin-top:26px}
+  .sec-head{display:flex;align-items:center;gap:10px;margin-bottom:13px}
+  .sec-head .n{width:25px;height:25px;border-radius:8px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+  .sec-head h2{font-size:17.5px;font-weight:700;letter-spacing:-.01em}
+  .sec-head p{font-size:12px;color:var(--muted);margin-top:1px}
+  .card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+  /* 角色卡 */
+  .roles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+  .role{background:#fff;border:1px solid var(--border);border-radius:13px;padding:13px 14px;box-shadow:var(--shadow-sm);position:relative;overflow:hidden}
+  .role .bar{position:absolute;left:0;top:0;bottom:0;width:4px}
+  .role .ic{width:33px;height:33px;border-radius:9px;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+  .role .ic .icon{width:17px;height:17px}
+  .role .nm{font-size:14px;font-weight:700}
+  .role .ds{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.55}
+  .r-admin .bar{background:#7c3aed}.r-admin .ic{background:#f5f3ff;color:#7c3aed}
+  .r-coun .bar{background:#2563eb}.r-coun .ic{background:var(--primary-50);color:#2563eb}
+  .r-group .bar{background:#0891b2}.r-group .ic{background:var(--info-bg);color:#0891b2}
+  .r-stu .bar{background:#059669}.r-stu .ic{background:var(--success-bg);color:#059669}
+  .role .focus{display:inline-block;margin-top:7px;font-size:10.5px;font-weight:700;color:var(--primary);background:var(--primary-50);padding:2px 9px;border-radius:6px}
+  /* 矩阵 */
+  .matrix{overflow:auto;border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow-sm)}
+  table{width:100%;border-collapse:collapse;font-size:13px;min-width:760px;background:#fff}
+  thead th{background:#f8fafc;font-weight:700;color:var(--text-2);padding:9px 12px;border-bottom:1px solid var(--border);text-align:center;font-size:12.5px}
+  thead th:first-child{text-align:left;width:230px}
+  tbody td{padding:8px 12px;border-bottom:1px solid #f1f5f9;text-align:center;color:var(--text-2)}
+  tbody tr:last-child td{border-bottom:none}
+  tbody td:first-child{text-align:left;font-weight:600;color:var(--text)}
+  tbody tr:hover{background:#f9fbff}
+  .yes{color:var(--success);font-weight:700}
+  .no{color:var(--muted-2)}
+  .scope{display:inline-block;font-size:11.5px;font-weight:600;color:var(--primary);background:var(--primary-50);padding:2px 9px;border-radius:6px}
+  .scope.amber{color:var(--warning);background:var(--warning-bg)}
+  .scope.green{color:var(--success);background:var(--success-bg)}
+  /* 流程 */
+  .flow-card{padding:16px 18px}
+  .flow-title{font-size:13.5px;font-weight:700;color:var(--text-2);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+  .flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap}
+  .step{flex:1;min-width:108px;position:relative;padding:0 6px;text-align:center}
+  .step .circle{width:38px;height:38px;border-radius:11px;background:#fff;border:2px solid var(--border-2);color:var(--muted);
+    display:flex;align-items:center;justify-content:center;margin:0 auto 7px;position:relative;z-index:1}
+  .step .circle .icon{width:16px;height:16px}
+  .step.done .circle{background:var(--primary-50);border-color:var(--primary);color:var(--primary)}
+  .step.key .circle{background:linear-gradient(135deg,#2563eb,#1e40af);border-color:transparent;color:#fff;box-shadow:0 6px 14px rgba(37,99,235,.35)}
+  .step .lb{font-size:12px;font-weight:600;color:var(--text)}
+  .step .sub{font-size:10.5px;color:var(--muted);margin-top:2px}
+  .step:not(:last-child)::after{content:"";position:absolute;top:19px;left:60%;right:-40%;height:2px;background:var(--border-2);z-index:0}
+  .step.done:not(:last-child)::after{background:var(--primary-100)}
+  .sub-flow{margin-top:16px;background:linear-gradient(120deg,#eff6ff,#fff);border:1px solid var(--primary-100);border-radius:13px;padding:15px}
+  .pubflow{display:flex;align-items:flex-start;gap:0;flex-wrap:wrap;counter-reset:s}
+  .pf{flex:1;min-width:104px;text-align:center;position:relative;padding:0 5px}
+  .pf .dot{width:32px;height:32px;border-radius:50%;background:#fff;border:2px solid var(--primary);color:var(--primary);
+    font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;margin:0 auto 7px;position:relative;z-index:1;counter-increment:s}
+  .pf .dot::before{content:counter(s)}
+  .pf.last .dot{background:var(--success);border-color:var(--success);color:#fff}
+  .pf .t{font-size:12px;font-weight:600;color:var(--text)}
+  .pf .role-tag{font-size:10px;color:var(--muted);margin-top:2px}
+  .pf:not(:last-child)::after{content:"";position:absolute;top:15px;left:62%;right:-38%;height:2px;background:var(--primary-100);z-index:0}
+  /* 审核链 */
+  .approve{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px}
+  .ap{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:9px 12px;box-shadow:var(--shadow-sm)}
+  .ap .num{width:22px;height:22px;border-radius:6px;background:var(--primary-50);color:var(--primary);font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center}
+  .ap .tx .a{font-size:12.5px;font-weight:600}
+  .ap .tx .b{font-size:10.5px;color:var(--muted)}
+  .ap-arrow{color:var(--muted-2)}
+  .ap.final{border-color:var(--primary);background:var(--primary-50)}
+  /* 功能清单 */
+  .feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+  .feat{background:#fff;border:1px solid var(--border);border-radius:12px;padding:13px 14px;box-shadow:var(--shadow-sm)}
+  .feat .ic{width:32px;height:32px;border-radius:9px;background:var(--primary-50);color:var(--primary);display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+  .feat .ic .icon{width:17px;height:17px}
+  .feat .t{font-size:13.5px;font-weight:700}
+  .feat .d{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.55}
+  /* 快速进入 —— 两大端口入口，每行两个 */
+  .entries{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  .entry{display:flex;flex-direction:column;border-radius:16px;overflow:hidden;border:1px solid var(--border);box-shadow:var(--shadow-sm);background:#fff;transition:.2s;color:inherit}
+  .entry:hover{transform:translateY(-3px);box-shadow:var(--shadow-md)}
+  .entry-top{padding:18px 20px 16px;color:#fff;position:relative;overflow:hidden}
+  .entry-top::after{content:"";position:absolute;right:-30px;top:-30px;width:150px;height:150px;background:radial-gradient(circle,rgba(255,255,255,.18),transparent 70%)}
+  .entry.admin .entry-top{background:linear-gradient(135deg,#2563eb,#1e3a8a)}
+  .entry.mobile .entry-top{background:linear-gradient(135deg,#0d9488,#047857)}
+  .entry-top .glyph{width:46px;height:46px;border-radius:13px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;margin-bottom:11px;position:relative;z-index:1}
+  .entry-top .glyph .icon-lg{width:23px;height:23px}
+  .entry-top .ttl{font-size:19px;font-weight:800;position:relative;z-index:1;display:flex;align-items:center;gap:9px}
+  .entry-top .role{font-size:12.5px;opacity:.9;margin-top:5px;position:relative;z-index:1}
+  .entry-top .desc{font-size:12.5px;opacity:.92;margin-top:10px;line-height:1.6;position:relative;z-index:1}
+  .entry-body{padding:14px 20px 16px;flex:1;display:flex;flex-direction:column}
+  .entry-sub{font-size:11.5px;color:var(--muted);margin-bottom:9px;font-weight:600}
+  .entry-chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+  .entry-chip{font-size:12px;color:var(--text-2);background:#f1f5f9;border-radius:8px;padding:5px 11px;display:flex;align-items:center;gap:5px}
+  .entry-go{margin-top:auto;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14.5px;font-weight:700;color:#fff;transition:.15s}
+  .entry.admin .entry-go{background:var(--primary)}
+  .entry.mobile .entry-go{background:#0d9488}
+  .entry:hover .entry-go{filter:brightness(1.08)}
+  .new{font-size:10px;background:#f43f5e;color:#fff;padding:2px 8px;border-radius:999px;font-weight:700;vertical-align:middle}
+  .footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px;padding-top:18px;border-top:1px solid var(--border)}
+  @media (max-width:980px){.roles{grid-template-columns:repeat(2,1fr)}.feat-grid{grid-template-columns:1fr 1fr}.entries{grid-template-columns:1fr}.topnav{display:none}}
+  @media (max-width:560px){.roles{grid-template-columns:1fr}.feat-grid{grid-template-columns:1fr}.hero h1{font-size:26px}}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo"><i data-lucide="graduation-cap" class="icon-lg"></i></span><span>慧学工<small>学生综合测评 · 自定义公示</small></span></div>
+    <nav class="topnav">
+      <a href="#enter">快速进入</a>
+      <a href="#roles">角色权限</a>
+      <a href="#flow">业务流程</a>
+      <a href="#features">功能清单</a>
+    </nav>
+  </header>
+
+  <div class="wrap">
+    <!-- Hero -->
+    <div class="hero">
+      <span class="tag"><i data-lucide="sparkles" class="icon-sm"></i> 原型演示导航 · Prototype</span>
+      <h1>学生综合测评 <span class="hl">自定义公示</span> 功能原型</h1>
+      <p>辅导员在本学院范围内将班级<b>合并公示</b>，支持自定义命名、导出 PDF；学生移动端查看公示名单与排名。</p>
+      <div class="hero-stats">
+        <div class="hs"><div class="v">4</div><div class="l">业务角色</div></div>
+        <div class="hs"><div class="v">2</div><div class="l">端口（PC / 移动）</div></div>
+        <div class="hs"><div class="v">8</div><div class="l">原型页面</div></div>
+        <div class="hs"><div class="v">PDF</div><div class="l">可导出公示</div></div>
+      </div>
+      <div class="keynote">
+        <span class="ic"><i data-lucide="shield-alert" class="icon"></i></span>
+        <span><b>核心业务规则：</b>一个班级只能出现在一个公示表中。系统对已占用班级自动置灰锁定，确保全院学生不重不漏地被公示。</span>
+      </div>
+    </div>
+
+    <!-- 快速进入（演示主入口） -->
+    <section id="enter">
+      <div class="sec-head"><span class="n">1</span><div><h2>快速进入演示</h2><p>点击下方任一入口，直接进入对应端的原型页面</p></div></div>
+      <div class="entries">
+        <!-- 后台管理端入口 -->
+        <a class="entry admin" href="admin/publicity-list.html">
+          <div class="entry-top">
+            <div class="glyph"><i data-lucide="monitor" class="icon-lg"></i></div>
+            <div class="ttl">后台管理端 <span class="new">含自定义公示</span></div>
+            <div class="role">辅导员 / 管理员 · PC 网页端</div>
+            <div class="desc">自定义公示管理、新建合并公示表、跨班级统一排名、导出 PDF 公文、发布与撤回，全流程由辅导员在本学院范围内操作。</div>
+          </div>
+          <div class="entry-body">
+            <div class="entry-sub">包含页面</div>
+            <div class="entry-chips">
+              <span class="entry-chip">自定义公示管理</span>
+              <span class="entry-chip">新建公示表</span>
+              <span class="entry-chip">公示表详情</span>
+              <span class="entry-chip">导出 PDF</span>
+            </div>
+            <div class="entry-go">进入后台管理端 <i data-lucide="arrow-right" class="icon"></i></div>
+          </div>
+        </a>
+        <!-- 学生移动端入口 -->
+        <a class="entry mobile" href="mobile/home.html">
+          <div class="entry-top">
+            <div class="glyph"><i data-lucide="smartphone" class="icon-lg"></i></div>
+            <div class="ttl">学生移动端</div>
+            <div class="role">学生 · 手机端</div>
+            <div class="desc">综合测评首页一键进入「成绩公示」，查看本班合并名单、我的排名与各项素质分。</div>
+          </div>
+          <div class="entry-body">
+            <div class="entry-sub">包含页面</div>
+            <div class="entry-chips">
+              <span class="entry-chip">综合测评首页</span>
+              <span class="entry-chip">成绩公示列表</span>
+              <span class="entry-chip">公示详情</span>
+            </div>
+            <div class="entry-go">进入学生移动端 <i data-lucide="arrow-right" class="icon"></i></div>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- 角色 & 权限 -->
+    <section id="roles">
+      <div class="sec-head"><span class="n">2</span><div><h2>系统角色与权限矩阵</h2><p>谁在什么范围内能做什么——演示时可据此说明数据权限</p></div></div>
+      <div class="roles">
+        <div class="role r-admin"><span class="bar"></span><div class="ic"><i data-lucide="shield" class="icon"></i></div><div class="nm">学工部 / 管理员</div><div class="ds">创建测评批次、制定方案；统筹监管全校公示数据（只读）。</div><span class="focus">全校范围</span></div>
+        <div class="role r-coun"><span class="bar"></span><div class="ic"><i data-lucide="user-cog" class="icon"></i></div><div class="nm">辅导员</div><div class="ds">公示功能核心操作者：选批次、合并班级、命名公示表、导出 PDF、发布/撤回。</div><span class="focus">本学院范围</span></div>
+        <div class="role r-group"><span class="bar"></span><div class="ic"><i data-lucide="users-round" class="icon"></i></div><div class="nm">班级测评小组（组长）</div><div class="ds">录入德美劳素质分、确认综合素质加分材料；不参与公示操作。</div><span class="focus">本班范围</span></div>
+        <div class="role r-stu"><span class="bar"></span><div class="ic"><i data-lucide="user-round" class="icon"></i></div><div class="nm">学生</div><div class="ds">提交加分材料、确认成绩；移动端查看本班所在公示表与排名、各项素质分。</div><span class="focus">本人 / 本班</span></div>
+      </div>
+      <div class="matrix">
+        <table>
+          <thead>
+            <tr><th>功能权限</th><th>学工部 / 管理员</th><th>辅导员</th><th>班级测评小组</th><th>学生</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>创建测评批次 / 方案</td><td class="yes">✓</td><td class="no">—</td><td class="no">—</td><td class="no">—</td></tr>
+            <tr><td>录入德美劳素质分 / 确认加分材料</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td><td><span class="scope green">提交材料</span></td></tr>
+            <tr><td>进入「自定义公示」菜单</td><td><span class="scope amber">全校·监管</span></td><td><span class="scope">本学院</span></td><td class="no">—</td><td class="no">—</td></tr>
+            <tr><td>选择批次 / 合并班级 / 新建公示表</td><td class="no">—</td><td class="yes">✓</td><td class="no">—</td><td class="no">—</td></tr>
+            <tr><td>自定义公示表名称</td><td class="no">—</td><td class="yes">✓</td><td class="no">—</td><td class="no">—</td></tr>
+            <tr><td>导出公示 PDF</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">—</td><td class="no">—</td></tr>
+            <tr><td>发布 / 撤回公示</td><td><span class="scope amber">监管</span></td><td class="yes">✓</td><td class="no">—</td><td class="no">—</td></tr>
+            <tr><td>移动端查看公示名单</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td><span class="scope green">本班</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 业务流程 & 审核流程 -->
+    <section id="flow">
+      <div class="sec-head"><span class="n">3</span><div><h2>业务流程与审核流程</h2><p>公示是综合测评的收尾环节，本功能将其升级为辅导员可自定义操作</p></div></div>
+      <div class="card flow-card">
+        <div class="flow-title"><i data-lucide="git-branch" class="icon-sm" style="color:var(--primary)"></i> 综合测评整体流程</div>
+        <div class="flow">
+          <div class="step done"><div class="circle"><i data-lucide="layers-3" class="icon"></i></div><div class="lb">创建批次</div><div class="sub">学工部</div></div>
+          <div class="step done"><div class="circle"><i data-lucide="users-round" class="icon"></i></div><div class="lb">设置测评小组</div><div class="sub">辅导员</div></div>
+          <div class="step done"><div class="circle"><i data-lucide="file-edit" class="icon"></i></div><div class="lb">录入 / 确认成绩</div><div class="sub">小组 · 学生</div></div>
+          <div class="step done"><div class="circle"><i data-lucide="check-check" class="icon"></i></div><div class="lb">三级审批</div><div class="sub">班导师→辅导员→学工办</div></div>
+          <div class="step key"><div class="circle"><i data-lucide="megaphone" class="icon"></i></div><div class="lb">自定义公示</div><div class="sub">辅导员（本功能）</div></div>
+          <div class="step"><div class="circle"><i data-lucide="flag" class="icon"></i></div><div class="lb">归档结束</div><div class="sub">学工部</div></div>
+        </div>
+
+        <!-- 综合测评成绩构成（系统四类） -->
+        <div style="margin-top:16px;background:#f8fafc;border:1px solid var(--border);border-radius:13px;padding:13px 15px">
+          <div class="flow-title" style="margin-bottom:10px"><i data-lucide="calculator" class="icon-sm" style="color:var(--primary)"></i> 综合测评成绩构成（系统按四类核算）</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:10px">
+            <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:11px 13px">
+              <div style="font-size:13.5px;font-weight:700;color:var(--text)">德美劳素质分</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:6px;display:flex;align-items:center;gap:6px"><i data-lucide="square-pen" class="icon-sm" style="color:var(--primary)"></i> 班级测评小组录入</div>
+            </div>
+            <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:11px 13px">
+              <div style="font-size:13.5px;font-weight:700;color:var(--text)">智育素质分</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:6px;display:flex;align-items:center;gap:6px"><i data-lucide="database" class="icon-sm" style="color:var(--info)"></i> 对接教务系统计算</div>
+            </div>
+            <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:11px 13px">
+              <div style="font-size:13.5px;font-weight:700;color:var(--text)">体育素质分</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:6px;display:flex;align-items:center;gap:6px"><i data-lucide="database" class="icon-sm" style="color:var(--info)"></i> 对接教务系统计算</div>
+            </div>
+            <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:11px 13px">
+              <div style="font-size:13.5px;font-weight:700;color:var(--text)">综合素质加分</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:6px;display:flex;align-items:center;gap:6px"><i data-lucide="badge-plus" class="icon-sm" style="color:var(--success)"></i> 学生申报 · 小组确认</div>
+            </div>
+          </div>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:13px;display:flex;align-items:center;gap:7px"><i data-lucide="sigma" class="icon-sm" style="color:var(--primary)"></i> 综合测评总分 = 德美劳 / 智育 / 体育素质分按权重加权，并计入综合素质加分核算</div>
+        </div>
+
+        <div class="sub-flow">
+          <div class="flow-title"><i data-lucide="megaphone" class="icon-sm" style="color:var(--primary)"></i> 自定义公示子流程（辅导员操作）</div>
+          <div class="pubflow">
+            <div class="pf"><div class="dot"></div><div class="t">进入自定义公示</div><div class="role-tag">辅导员</div></div>
+            <div class="pf"><div class="dot"></div><div class="t">选择本年度批次</div><div class="role-tag">今年批次</div></div>
+            <div class="pf"><div class="dot"></div><div class="t">合并本学院班级</div><div class="role-tag">唯一性校验</div></div>
+            <div class="pf"><div class="dot"></div><div class="t">新建并自定义命名</div><div class="role-tag">可建多张表</div></div>
+            <div class="pf"><div class="dot"></div><div class="t">预览 / 导出 PDF</div><div class="role-tag">公文样式</div></div>
+            <div class="pf"><div class="dot"></div><div class="t">发布公示</div><div class="role-tag">移动端可见</div></div>
+            <div class="pf last"><div class="dot"></div><div class="t">学生查看公示</div><div class="role-tag">学生端</div></div>
+          </div>
+        </div>
+
+        <div class="flow-title" style="margin-top:18px"><i data-lucide="list-checks" class="icon-sm" style="color:var(--primary)"></i> 成绩审核流程（公示前置条件）</div>
+        <div class="approve">
+          <div class="ap"><span class="num">1</span><div class="tx"><div class="a">班级测评小组</div><div class="b">录入 / 初评</div></div></div>
+          <i data-lucide="chevron-right" class="icon-sm ap-arrow"></i>
+          <div class="ap"><span class="num">2</span><div class="tx"><div class="a">班导师审批</div><div class="b">可打回指出错误</div></div></div>
+          <i data-lucide="chevron-right" class="icon-sm ap-arrow"></i>
+          <div class="ap"><span class="num">3</span><div class="tx"><div class="a">辅导员审批</div><div class="b">可打回指出错误</div></div></div>
+          <i data-lucide="chevron-right" class="icon-sm ap-arrow"></i>
+          <div class="ap"><span class="num">4</span><div class="tx"><div class="a">学院学工办审批</div><div class="b">最终核定</div></div></div>
+          <i data-lucide="chevron-right" class="icon-sm ap-arrow"></i>
+          <div class="ap final"><span class="num" style="background:var(--primary);color:#fff"><i data-lucide="megaphone" class="icon-sm"></i></span><div class="tx"><div class="a">自定义公示</div><div class="b">辅导员操作</div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 功能清单 -->
+    <section id="features">
+      <div class="sec-head"><span class="n">4</span><div><h2>功能清单</h2><p>自定义公示功能的核心能力一览</p></div></div>
+      <div class="feat-grid">
+        <div class="feat"><div class="ic"><i data-lucide="calendar-check" class="icon"></i></div><div class="t">本年度批次选择</div><div class="d">默认锁定今年最新批次，仅展示已审批成绩。</div></div>
+        <div class="feat"><div class="ic"><i data-lucide="building-2" class="icon"></i></div><div class="t">学院数据范围隔离</div><div class="d">按权限锁定本学院，仅可操作本院班级。</div></div>
+        <div class="feat"><div class="ic"><i data-lucide="layers" class="icon"></i></div><div class="t">多班级合并公示</div><div class="d">多班级合并为一张表，按总分统一排名。</div></div>
+        <div class="feat"><div class="ic"><i data-lucide="shield-check" class="icon"></i></div><div class="t">班级唯一性约束</div><div class="d">一个班级只属一张表，已占用自动置灰。</div></div>
+        <div class="feat"><div class="ic"><i data-lucide="text-cursor-input" class="icon"></i></div><div class="t">自定义命名</div><div class="d">名称自由编辑，同步移动端标题与 PDF。</div></div>
+        <div class="feat"><div class="ic"><i data-lucide="file-down" class="icon"></i></div><div class="t">导出 PDF 公文</div><div class="d">一键生成公文规范 A4 文件，可打印归档。</div></div>
+        <div class="feat"><div class="ic"><i data-lucide="send" class="icon"></i></div><div class="t">发布与撤回</div><div class="d">草稿可编辑，发布即学生可见，可随时撤回。</div></div>
+        <div class="feat"><div class="ic"><i data-lucide="smartphone" class="icon"></i></div><div class="t">学生移动端查看</div><div class="d">查看本班公示表，高亮我的排名与素质分。</div></div>
+        <div class="feat"><div class="ic"><i data-lucide="grid-2x2" class="icon"></i></div><div class="t">班级分配概览</div><div class="d">一屏掌握各班级归属，高亮未分配班级。</div></div>
+      </div>
+    </section>
+
+    <div class="footer">慧学工 · 学生综合测评 — 自定义公示功能原型 · 共 8 个页面 / 2 端口 / 4 角色　|　演示用静态原型，数据均为模拟</div>
+  </div>
+<script>lucide.createIcons();</script>
+</body>
+</html>

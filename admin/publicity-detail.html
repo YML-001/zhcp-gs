@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>公示表详情 · 慧学工学生综合测评</title>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<style>
+  :root{
+    --primary:#2563eb;--primary-700:#1d4ed8;--primary-50:#eff6ff;--primary-100:#dbeafe;
+    --bg:#f1f5f9;--surface:#fff;--text:#0f172a;--text-2:#334155;--muted:#64748b;--muted-2:#94a3b8;
+    --border:#e7ecf3;--border-2:#cbd5e1;
+    --success:#059669;--success-bg:#ecfdf5;--warning:#d97706;--warning-bg:#fffbeb;
+    --danger:#dc2626;--danger-bg:#fef2f2;--info:#0891b2;--info-bg:#ecfeff;--gold:#d97706;
+    --radius:12px;--radius-sm:8px;--shadow-sm:0 1px 2px rgba(15,23,42,.05),0 1px 3px rgba(15,23,42,.04);
+    --shadow-md:0 6px 20px rgba(15,23,42,.08);--sidebar-w:228px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Hiragino Sans GB","Segoe UI",sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased;display:flex;min-height:100vh}
+  a{color:inherit;text-decoration:none}
+  svg{display:block}
+  .icon{width:18px;height:18px;stroke-width:2}.icon-sm{width:15px;height:15px;stroke-width:2}
+  .sidebar{width:var(--sidebar-w);flex:0 0 var(--sidebar-w);background:#0f1f3d;color:#cbd5e1;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+  .brand{height:60px;display:flex;align-items:center;gap:10px;padding:0 20px;color:#fff;font-weight:700;font-size:16px;border-bottom:1px solid rgba(255,255,255,.08)}
+  .brand .logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#3b82f6,#2563eb);display:flex;align-items:center;justify-content:center}
+  .brand small{display:block;font-size:11px;font-weight:400;color:#7e93b8;margin-top:1px}
+  .nav{flex:1;overflow:auto;padding:12px}
+  .nav-group{font-size:11px;color:#5f7398;letter-spacing:.08em;padding:14px 12px 6px}
+  .nav-item{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;color:#aab8d0;font-size:13.5px;cursor:pointer;transition:.15s;margin-bottom:2px}
+  .nav-item:hover{background:rgba(255,255,255,.06);color:#fff}
+  .nav-item.active{background:linear-gradient(90deg,var(--primary),#3b82f6);color:#fff;box-shadow:0 6px 16px rgba(37,99,235,.35)}
+  .nav-item .dot-badge{margin-left:auto;background:#f43f5e;color:#fff;font-size:10px;padding:1px 6px;border-radius:999px;font-weight:600}
+  .nav-item.active .dot-badge{background:rgba(255,255,255,.25)}
+  .sidebar-foot{padding:14px 18px;border-top:1px solid rgba(255,255,255,.08);font-size:12px;color:#6e84aa}
+  .main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .topbar{height:60px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:20}
+  .topbar .mod{display:flex;align-items:center;gap:10px;font-weight:600}
+  .topbar .mod .chip{font-size:12px;color:var(--primary);background:var(--primary-50);padding:3px 10px;border-radius:999px;font-weight:600}
+  .topbar-right{display:flex;align-items:center;gap:8px}
+  .icon-btn{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--muted);cursor:pointer;border:none;background:transparent;transition:.15s}
+  .icon-btn:hover{background:var(--bg);color:var(--text)}
+  .avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#60a5fa);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;margin-left:6px}
+  .who{font-size:12.5px;color:var(--text-2);text-align:right;line-height:1.3}.who b{display:block;color:var(--text);font-size:13px}
+  .content{flex:1;padding:20px 24px 36px;overflow:auto}
+  .crumb{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12.5px;margin-bottom:16px}
+  .crumb .sep{color:var(--muted-2)}.crumb .cur{color:var(--text-2);font-weight:500}.crumb a:hover{color:var(--primary)}
+  .btn{height:38px;padding:0 16px;border-radius:9px;font-size:13.5px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:7px;border:1px solid transparent;transition:.15s;white-space:nowrap;background:none}
+  .btn-primary{background:var(--primary);color:#fff;box-shadow:0 4px 12px rgba(37,99,235,.25)}.btn-primary:hover{background:var(--primary-700)}
+  .btn-default{background:#fff;border-color:var(--border-2);color:var(--text-2)}.btn-default:hover{border-color:var(--primary);color:var(--primary)}
+  .btn-warn{background:#fff;border-color:#fed7aa;color:var(--warning)}.btn-warn:hover{background:var(--warning-bg)}
+  .btn-ghost{background:transparent;color:var(--muted)}.btn-ghost:hover{background:var(--bg);color:var(--text)}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+  /* 头部横幅 */
+  .banner{background:linear-gradient(120deg,#13245a,#2563eb);border-radius:16px;padding:22px 24px;color:#fff;position:relative;overflow:hidden;margin-bottom:18px}
+  .banner::after{content:"";position:absolute;right:-40px;top:-40px;width:220px;height:220px;background:radial-gradient(circle,rgba(255,255,255,.16),transparent 70%)}
+  .banner .top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;position:relative;z-index:1}
+  .banner h1{font-size:20px;font-weight:700;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .banner .seq{background:rgba(255,255,255,.2);border-radius:8px;font-size:13px;padding:2px 10px}
+  .status-tag{display:inline-flex;align-items:center;gap:6px;background:rgba(16,185,129,.22);color:#a7f3d0;border:1px solid rgba(167,243,208,.4);padding:4px 12px;border-radius:999px;font-size:12.5px;font-weight:600}
+  .status-tag::before{content:"";width:7px;height:7px;border-radius:50%;background:#34d399}
+  .banner .meta{display:flex;gap:24px;flex-wrap:wrap;margin-top:16px;position:relative;z-index:1}
+  .banner .meta .it{font-size:13px}
+  .banner .meta .it .l{opacity:.7;font-size:11.5px}
+  .banner .meta .it .v{font-weight:600;margin-top:2px}
+  .actions{display:flex;gap:10px;position:relative;z-index:1;flex-wrap:wrap}
+  .actions .btn-primary{background:#fff;color:var(--primary)}
+  .actions .btn-primary:hover{background:#f0f6ff}
+  .actions .btn-glass{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);color:#fff}
+  .actions .btn-glass:hover{background:rgba(255,255,255,.24)}
+  /* 说明 + 统计 */
+  .grid-2{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;margin-bottom:18px}
+  .desc{padding:18px 20px}
+  .desc h3{font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .desc p{font-size:13.5px;color:var(--text-2);line-height:1.8}
+  .ministats{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:18px 20px}
+  .ms{background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:13px 14px}
+  .ms .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--text)}
+  .ms .l{font-size:12px;color:var(--muted);margin-top:2px}
+  /* tabs */
+  .tabs{display:flex;gap:6px;border-bottom:1px solid var(--border);margin-bottom:0;padding:0 4px}
+  .tab{padding:12px 16px;font-size:13.5px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;font-weight:500}
+  .tab.active{color:var(--primary);border-bottom-color:var(--primary)}
+  .tab .cnt{font-size:11px;background:#f1f5f9;border-radius:999px;padding:1px 7px;margin-left:5px;color:var(--muted)}
+  .tab.active .cnt{background:var(--primary-50);color:var(--primary)}
+  .table-wrap{overflow:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px;min-width:1000px}
+  thead th{background:#f8fafc;color:var(--muted);font-weight:600;text-align:left;padding:11px 12px;border-bottom:1px solid var(--border);white-space:nowrap;font-size:12px;position:sticky;top:0}
+  tbody td{padding:11px 12px;border-bottom:1px solid #f1f5f9;color:var(--text-2);white-space:nowrap}
+  tbody tr:hover{background:#f9fbff}
+  .num{font-variant-numeric:tabular-nums;text-align:right}
+  th.num{text-align:right}
+  .nm{font-weight:600;color:var(--text)}
+  .rk{display:inline-flex;width:26px;height:26px;align-items:center;justify-content:center;border-radius:8px;font-weight:700;font-variant-numeric:tabular-nums;background:#f1f5f9;color:var(--text-2)}
+  .rk.r1{background:#fef3c7;color:#b45309}.rk.r2{background:#e2e8f0;color:#475569}.rk.r3{background:#fde2c7;color:#b45309}
+  .tag{font-size:12px;background:#eef2f7;color:var(--text-2);border-radius:6px;padding:2px 8px}
+  .total{font-weight:700;color:var(--primary)}
+  .pill{display:inline-flex;min-width:22px;height:20px;padding:0 6px;align-items:center;justify-content:center;border-radius:5px;font-size:12px;font-weight:600;background:#f1f5f9;color:var(--text-2)}
+  @media (max-width:1080px){.sidebar{display:none}.grid-2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><span class="logo"><i data-lucide="graduation-cap" class="icon"></i></span><span>慧学工<small>学生综合测评</small></span></div>
+    <nav class="nav">
+      <div class="nav-group">公示管理</div>
+      <a class="nav-item active" href="publicity-list.html"><i data-lucide="megaphone" class="icon-sm"></i> 自定义公示 <span class="dot-badge">新</span></a>
+    </nav>
+    <div class="sidebar-foot">辅导员工作台 · v2.6</div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="mod"><i data-lucide="megaphone" class="icon" style="color:var(--primary)"></i> 自定义公示 <span class="chip">辅导员端</span></div>
+      <div class="topbar-right">
+        <button class="icon-btn"><i data-lucide="search" class="icon"></i></button>
+        <button class="icon-btn"><i data-lucide="bell" class="icon"></i></button>
+        <button class="icon-btn"><i data-lucide="sun" class="icon"></i></button>
+        <div class="who"><b>陈雅琴</b>计算机学院 · 辅导员</div>
+        <div class="avatar">陈</div>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="crumb"><i data-lucide="home" class="icon-sm"></i><span>学生综合测评</span><span class="sep">/</span><a href="publicity-list.html">自定义公示</a><span class="sep">/</span><span class="cur">公示表详情</span></div>
+
+      <!-- 头部横幅 -->
+      <div class="banner">
+        <div class="top">
+          <div>
+            <h1><span class="seq">公示表（一）</span> 计算机科学与技术专业综合测评成绩公示 <span class="status-tag">公示中</span></h1>
+            <div class="meta">
+              <div class="it"><div class="l">公示批次</div><div class="v">2024-2025 本科生综合测评</div></div>
+              <div class="it"><div class="l">所属学院</div><div class="v">计算机学院</div></div>
+              <div class="it"><div class="l">公示期</div><div class="v">2026-06-15 ~ 06-22</div></div>
+              <div class="it"><div class="l">创建人</div><div class="v">陈雅琴（辅导员）</div></div>
+            </div>
+          </div>
+          <div class="actions">
+            <a class="btn btn-primary" href="publicity-pdf.html"><i data-lucide="file-down" class="icon-sm"></i> 导出 PDF</a>
+            <a class="btn btn-glass" href="publicity-create.html"><i data-lucide="pencil" class="icon-sm"></i> 编辑</a>
+            <button class="btn btn-glass"><i data-lucide="undo-2" class="icon-sm"></i> 撤回公示</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 说明 + 统计 -->
+      <div class="grid-2">
+        <div class="card desc">
+          <h3><i data-lucide="info" class="icon-sm" style="color:var(--primary)"></i> 公示说明与异议反馈</h3>
+          <p>本次公示为计算机学院计算机科学与技术专业 2024-2025 学年本科生综合测评成绩，由 <b>计算机2025-01</b>、<b>计算机2025-02</b> 两个班级合并公示。如对测评结果有异议，请于公示期内（6月15日—6月22日）通过学院学生工作办公室提交书面反馈。<br/>联系人：陈老师　联系电话：0571-8888XXXX　办公地点：信息楼A301。</p>
+        </div>
+        <div class="card ministats">
+          <div class="ms"><div class="v">2</div><div class="l">合并班级</div></div>
+          <div class="ms"><div class="v">88</div><div class="l">公示学生</div></div>
+          <div class="ms"><div class="v">86.34</div><div class="l">平均总成绩</div></div>
+          <div class="ms"><div class="v">92.46</div><div class="l">最高总成绩</div></div>
+        </div>
+      </div>
+
+      <!-- 名单 -->
+      <div class="card">
+        <div class="tabs">
+          <div class="tab active" data-cls="">全部合并名单 <span class="cnt">88</span></div>
+          <div class="tab" data-cls="计算机2025-01">计算机2025-01 <span class="cnt">45</span></div>
+          <div class="tab" data-cls="计算机2025-02">计算机2025-02 <span class="cnt">43</span></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="num">总排名</th><th>姓名</th><th>学号</th><th>班级</th>
+                <th class="num">德美劳素质分</th><th class="num">智育素质分</th><th class="num">体育素质分</th><th class="num">综合素质加分</th>
+                <th class="num">综合测评总分</th><th class="num">班级排名</th><th class="num">专业排名</th>
+              </tr>
+            </thead>
+            <tbody id="tb"></tbody>
+          </table>
+        </div>
+        <div id="tbnote" style="padding:14px 18px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--border)">
+          示例数据：当前显示 12 名学生。合并后总排名按综合测评总分降序统一计算。
+        </div>
+      </div>
+    </main>
+  </div>
+<script>
+  // 合并名单（计算机2025-01 + 计算机2025-02，按总分统一排名）
+  // 字段：[总排名, 姓名, 学号, 班级, 德美劳素质分, 智育素质分, 体育素质分, 综合素质加分, 综合测评总分, 班级排名, 专业排名]
+  const rows=[
+    [1,'张明轩','20251301','计算机2025-01',91.0,93.5,90.0,2.0,92.46,1,3],
+    [2,'林晓彤','20251351','计算机2025-02',90.0,92.8,91.0,1.6,91.62,1,4],
+    [3,'李思源','20251302','计算机2025-01',90.0,91.5,88.0,1.4,90.88,2,6],
+    [4,'黄俊杰','20251352','计算机2025-02',88.0,91.0,89.0,1.2,89.95,2,8],
+    [5,'王雨欣','20251303','计算机2025-01',89.0,90.2,87.0,1.0,89.52,3,12],
+    [6,'徐梦洁','20251353','计算机2025-02',88.0,89.6,89.0,0.8,88.83,3,16],
+    [7,'陈嘉豪','20251304','计算机2025-01',87.0,89.0,90.0,1.2,88.17,4,21],
+    [8,'吴泽宇','20251354','计算机2025-02',86.0,88.4,88.0,0.6,87.42,4,25],
+    [9,'郭欣怡','20251305','计算机2025-01',88.0,87.2,85.0,0.4,86.95,5,29],
+    [10,'何雨桐','20251355','计算机2025-02',86.0,87.6,87.0,0.5,86.61,5,32],
+    [11,'马天磊','20251306','计算机2025-01',86.0,86.8,88.0,0.3,86.04,6,38],
+    [12,'罗诗琪','20251356','计算机2025-02',85.0,86.0,86.0,0.2,85.33,6,44],
+  ];
+  const tb=document.getElementById('tb');
+  const note=document.getElementById('tbnote');
+  // 按班级筛选并渲染名单
+  function render(filter){
+    const data = filter ? rows.filter(r=>r[3]===filter) : rows;
+    tb.innerHTML=data.map(r=>{
+      const rkClass = r[0]===1?'r1':r[0]===2?'r2':r[0]===3?'r3':'';
+      return `<tr>
+        <td class="num"><span class="rk ${rkClass}">${r[0]}</span></td>
+        <td class="nm">${r[1]}</td>
+        <td class="num" style="color:var(--muted)">${r[2]}</td>
+        <td><span class="tag">${r[3]}</span></td>
+        <td class="num">${r[4].toFixed(1)}</td>
+        <td class="num">${r[5].toFixed(1)}</td>
+        <td class="num">${r[6].toFixed(1)}</td>
+        <td class="num">+${r[7].toFixed(1)}</td>
+        <td class="num total">${r[8].toFixed(2)}</td>
+        <td class="num"><span class="pill">${r[9]}</span></td>
+        <td class="num"><span class="pill">${r[10]}</span></td>
+      </tr>`;
+    }).join('');
+    note.innerHTML = filter
+      ? `已筛选「${filter}」，当前显示 <b>${data.length}</b> 名学生（示例数据）。总排名为合并后统一排名。`
+      : `示例数据：当前显示 <b>${data.length}</b> 名学生。合并后总排名按综合测评总分降序统一计算。`;
+    lucide.createIcons();
+  }
+  // 选项卡点击切换
+  document.querySelectorAll('.tabs .tab').forEach(tab=>{
+    tab.addEventListener('click',()=>{
+      document.querySelectorAll('.tabs .tab').forEach(t=>t.classList.remove('active'));
+      tab.classList.add('active');
+      render(tab.dataset.cls || null);
+    });
+  });
+  render(null);
+</script>
+</body>
+</html>

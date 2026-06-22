@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>综合测评 · 学生移动端</title>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<style>
+  /* ============ 学生移动端 设计令牌 ============ */
+  :root{
+    --primary:#2563eb;--primary-700:#1d4ed8;--primary-50:#eff6ff;
+    --ink:#0f172a;--ink-2:#334155;--muted:#64748b;--muted-2:#94a3b8;
+    --bg:#f3f5fa;--surface:#fff;--border:#eef1f6;
+    --success:#059669;--success-bg:#ecfdf5;--warning:#d97706;--gold:#f59e0b;
+    --radius:18px;--radius-sm:12px;
+    --shadow:0 6px 22px rgba(15,23,42,.07);--shadow-soft:0 2px 10px rgba(15,23,42,.05);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+    background:linear-gradient(160deg,#e7edf9,#dde6f4);min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:26px 16px;color:var(--ink)}
+  a{text-decoration:none;color:inherit}
+  svg{display:block}
+  .icon{width:22px;height:22px;stroke-width:2}.icon-sm{width:16px;height:16px;stroke-width:2}
+  /* 手机外框 */
+  .device{width:390px;background:#0b1220;border-radius:46px;padding:10px;box-shadow:0 30px 70px rgba(15,23,42,.34);position:sticky;top:26px}
+  .screen{position:relative;background:var(--bg);border-radius:38px;overflow:hidden;height:818px;display:flex;flex-direction:column}
+  /* 状态栏 */
+  .statusbar{height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 26px 0 28px;font-size:14px;font-weight:600;color:#fff;background:#2f6bff;z-index:5;flex:0 0 auto}
+  .statusbar .r{display:flex;align-items:center;gap:6px}
+  .notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:120px;height:30px;background:#0b1220;border-radius:18px;z-index:6}
+  /* 顶部蓝色头部（位于滚动区内，与状态栏无缝衔接） */
+  .hero{background:linear-gradient(150deg,#2f6bff,#1e40af);padding:6px 20px 70px;color:#fff;margin:0 -16px}
+  .greet{display:flex;align-items:center;gap:12px;padding-top:8px}
+  .ava{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;border:1px solid rgba(255,255,255,.25)}
+  .greet .who{flex:1}
+  .greet .who .nm{font-size:17px;font-weight:700}
+  .greet .who .cls{font-size:12.5px;opacity:.85;margin-top:2px}
+  .greet .bell{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;position:relative}
+  .greet .bell .dot{position:absolute;top:9px;right:10px;width:7px;height:7px;border-radius:50%;background:#f43f5e;border:1.5px solid #2f6bff}
+  .hero-title{font-size:13px;opacity:.85;margin:18px 4px 0}
+  /* 滚动内容 */
+  .scroll{flex:1;overflow-y:auto;padding:0 16px 90px;-webkit-overflow-scrolling:touch}
+  /* 我的成绩卡（叠在 hero 上） */
+  .score-card{background:#fff;border-radius:20px;padding:18px;box-shadow:var(--shadow);margin-top:-56px;position:relative}
+  .score-card .h{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .score-card .h .t{font-size:13.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .score-card .h .b{font-size:11.5px;color:var(--primary);background:var(--primary-50);padding:3px 9px;border-radius:999px;font-weight:600}
+  .score-main{display:flex;align-items:flex-end;gap:6px}
+  .score-main .v{font-size:38px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em;
+    background:linear-gradient(135deg,#2563eb,#1e40af);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .score-main .u{font-size:13px;color:var(--muted);padding-bottom:4px}
+  .score-sub{display:flex;gap:10px;margin-top:16px}
+  .score-sub .it{flex:1;background:#f7f9fc;border-radius:12px;padding:11px 12px;text-align:center}
+  .score-sub .it .vv{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
+  .score-sub .it .ll{font-size:11.5px;color:var(--muted);margin-top:2px}
+  /* 区块标题 */
+  .sec-t{display:flex;align-items:center;justify-content:space-between;margin:22px 4px 12px}
+  .sec-t .l{font-size:15.5px;font-weight:700}
+  .sec-t .more{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:2px}
+  /* 功能宫格 */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;background:#fff;border-radius:18px;padding:20px 14px;box-shadow:var(--shadow-soft)}
+  .gi{display:flex;flex-direction:column;align-items:center;gap:7px;padding:6px 2px;cursor:pointer;position:relative;text-decoration:none;color:inherit}
+  .gi .ic{width:48px;height:48px;border-radius:15px;display:flex;align-items:center;justify-content:center}
+  .gi .lb{font-size:12px;color:var(--ink-2)}
+  .gi .badge{position:absolute;top:-2px;right:14px;background:#f43f5e;color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:999px}
+  .ic-1{background:#eff6ff;color:#2563eb}.ic-2{background:#fff7ed;color:#ea580c}
+  .ic-3{background:#ecfdf5;color:#059669}.ic-4{background:#f5f3ff;color:#7c3aed}
+  .ic-5{background:#fef2f2;color:#e11d48}.ic-6{background:#ecfeff;color:#0891b2}
+  .ic-7{background:#fefce8;color:#ca8a04}.ic-8{background:#f1f5f9;color:#475569}
+  .gi.feature .ic{background:linear-gradient(135deg,#2563eb,#1e40af);color:#fff;box-shadow:0 6px 14px rgba(37,99,235,.35)}
+  /* 公示横幅入口 */
+  .pub-banner{background:linear-gradient(120deg,#1e40af,#2f6bff);border-radius:18px;padding:16px 18px;color:#fff;display:flex;align-items:center;gap:14px;box-shadow:0 10px 24px rgba(37,99,235,.32);cursor:pointer;position:relative;overflow:hidden}
+  .pub-banner::after{content:"";position:absolute;right:-30px;top:-30px;width:130px;height:130px;background:radial-gradient(circle,rgba(255,255,255,.18),transparent 70%)}
+  .pub-banner .pic{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .pub-banner .tx{flex:1;position:relative;z-index:1}
+  .pub-banner .tx .tt{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
+  .pub-banner .tx .tt .new{font-size:9px;background:#f43f5e;padding:1px 6px;border-radius:999px}
+  .pub-banner .tx .ds{font-size:12px;opacity:.86;margin-top:3px}
+  /* 通知列表 */
+  .notice-list{background:#fff;border-radius:18px;box-shadow:var(--shadow-soft);overflow:hidden}
+  .ni{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border)}
+  .ni:last-child{border-bottom:none}
+  .ni .dot{width:36px;height:36px;border-radius:11px;background:var(--primary-50);color:var(--primary);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .ni .c{flex:1;min-width:0}
+  .ni .c .tt{font-size:13.5px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ni .c .dd{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .ni .arrow{color:var(--muted-2)}
+  /* 底部 Tab */
+  .tabbar{position:absolute;bottom:0;left:0;right:0;height:74px;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1px solid var(--border);display:flex;align-items:flex-start;padding:9px 8px 0;z-index:5}
+  .tb{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--muted-2);font-size:10.5px;cursor:pointer}
+  .tb.active{color:var(--primary)}
+  .tb .icon{width:23px;height:23px}
+  @media (max-width:430px){.device{width:100%;border-radius:0;padding:0}.screen{border-radius:0;height:calc(100vh - 0px)}}
+</style>
+</head>
+<body>
+  <div class="device">
+    <div class="screen">
+      <div class="notch"></div>
+      <!-- 状态栏（固定在顶部） -->
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="r"><i data-lucide="signal" class="icon-sm"></i><i data-lucide="wifi" class="icon-sm"></i><i data-lucide="battery-full" class="icon-sm"></i></span>
+      </div>
+
+      <div class="scroll">
+        <!-- 顶部蓝色头部 -->
+        <div class="hero">
+          <div class="greet">
+            <div class="ava">张</div>
+            <div class="who"><div class="nm">张明轩 同学</div><div class="cls">计算机学院 · 计算机2025-01班</div></div>
+            <div class="bell"><i data-lucide="bell" class="icon"></i><span class="dot"></span></div>
+          </div>
+          <div class="hero-title">学生综合测评 · 2024-2025学年</div>
+        </div>
+
+        <!-- 我的成绩卡 -->
+        <div class="score-card">
+          <div class="h"><span class="t"><i data-lucide="award" class="icon-sm" style="color:var(--primary)"></i> 我的综合测评总成绩</span><span class="b">已审批 · 公示中</span></div>
+          <div class="score-main"><span class="v">92.46</span><span class="u">分</span></div>
+          <div class="score-sub">
+            <div class="it"><div class="vv">1</div><div class="ll">班级排名</div></div>
+            <div class="it"><div class="vv">3</div><div class="ll">专业排名</div></div>
+            <div class="it"><div class="vv">+2.0</div><div class="ll">综合加分</div></div>
+          </div>
+        </div>
+
+        <!-- 成绩公示入口横幅 -->
+        <div class="sec-t"><span class="l">测评公示</span></div>
+        <a class="pub-banner" href="publicity-list.html">
+          <div class="pic"><i data-lucide="megaphone" class="icon"></i></div>
+          <div class="tx">
+            <div class="tt">成绩公示 <span class="new">公示中</span></div>
+            <div class="ds">本班测评成绩已进入公示期，点击查看完整名单与排名</div>
+          </div>
+          <i data-lucide="chevron-right" class="icon" style="opacity:.8;position:relative;z-index:1"></i>
+        </a>
+
+        <!-- 功能宫格 -->
+        <div class="sec-t"><span class="l">测评服务</span></div>
+        <div class="grid">
+          <div class="gi"><div class="ic ic-1"><i data-lucide="bar-chart-3" class="icon"></i></div><span class="lb">我的成绩</span></div>
+          <div class="gi"><div class="ic ic-2"><i data-lucide="file-plus-2" class="icon"></i></div><span class="lb">加分申报</span></div>
+          <div class="gi"><div class="ic ic-3"><i data-lucide="list-checks" class="icon"></i></div><span class="lb">测评进度</span></div>
+          <div class="gi"><div class="ic ic-4"><i data-lucide="badge-check" class="icon"></i></div><span class="lb">材料确认</span></div>
+          <div class="gi"><div class="ic ic-6"><i data-lucide="book-open" class="icon"></i></div><span class="lb">测评办法</span></div>
+          <div class="gi"><div class="ic ic-8"><i data-lucide="circle-help" class="icon"></i></div><span class="lb">帮助中心</span></div>
+        </div>
+
+        <!-- 通知公告 -->
+        <div class="sec-t"><span class="l">通知公告</span><span class="more">全部 <i data-lucide="chevron-right" class="icon-sm"></i></span></div>
+        <div class="notice-list">
+          <div class="ni"><div class="dot"><i data-lucide="megaphone" class="icon-sm"></i></div><div class="c"><div class="tt">计算机科学与技术专业综合测评成绩公示</div><div class="dd">公示期 06-15 至 06-22 · 辅导员发布</div></div><i data-lucide="chevron-right" class="icon-sm arrow"></i></div>
+          <div class="ni"><div class="dot"><i data-lucide="calendar-clock" class="icon-sm"></i></div><div class="c"><div class="tt">2024-2025学年综合测评工作时间安排</div><div class="dd">学工部 · 06-01</div></div><i data-lucide="chevron-right" class="icon-sm arrow"></i></div>
+        </div>
+      </div>
+
+      <!-- 底部 Tab -->
+      <div class="tabbar">
+        <div class="tb active"><i data-lucide="house" class="icon"></i><span>首页</span></div>
+        <div class="tb"><i data-lucide="clipboard-check" class="icon"></i><span>测评</span></div>
+        <div class="tb"><i data-lucide="message-circle" class="icon"></i><span>消息</span></div>
+        <div class="tb"><i data-lucide="user-round" class="icon"></i><span>我的</span></div>
+      </div>
+    </div>
+  </div>
+<script>lucide.createIcons();</script>
+</body>
+</html>

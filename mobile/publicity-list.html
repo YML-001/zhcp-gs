@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>成绩公示 · 学生移动端</title>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<style>
+  :root{
+    --primary:#2563eb;--primary-700:#1d4ed8;--primary-50:#eff6ff;
+    --ink:#0f172a;--ink-2:#334155;--muted:#64748b;--muted-2:#94a3b8;
+    --bg:#f3f5fa;--surface:#fff;--border:#eef1f6;
+    --success:#059669;--success-bg:#ecfdf5;--warning:#d97706;--warning-bg:#fffbeb;
+    --radius:18px;--shadow:0 6px 22px rgba(15,23,42,.07);--shadow-soft:0 2px 10px rgba(15,23,42,.05);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+    background:linear-gradient(160deg,#e7edf9,#dde6f4);min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:26px 16px;color:var(--ink)}
+  a{text-decoration:none;color:inherit}
+  svg{display:block}
+  .icon{width:22px;height:22px;stroke-width:2}.icon-sm{width:16px;height:16px;stroke-width:2}
+  .device{width:390px;background:#0b1220;border-radius:46px;padding:10px;box-shadow:0 30px 70px rgba(15,23,42,.34);position:sticky;top:26px}
+  .screen{position:relative;background:var(--bg);border-radius:38px;overflow:hidden;height:818px;display:flex;flex-direction:column}
+  .notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:120px;height:30px;background:#0b1220;border-radius:18px;z-index:6}
+  /* 导航栏 */
+  .navbar{background:#fff;flex:0 0 auto;padding-top:46px;box-shadow:0 1px 0 var(--border)}
+  .statusbar{height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 26px 0 28px;font-size:14px;font-weight:600;color:var(--ink);position:absolute;top:0;left:0;right:0;z-index:5}
+  .statusbar .r{display:flex;align-items:center;gap:6px}
+  .navbar-in{height:50px;display:flex;align-items:center;padding:0 12px}
+  .nav-back{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--ink);cursor:pointer}
+  .nav-back:active{background:var(--bg)}
+  .nav-title{flex:1;text-align:center;font-size:16.5px;font-weight:700;margin-right:38px}
+  .scroll{flex:1;overflow-y:auto;padding:16px 16px 30px;-webkit-overflow-scrolling:touch}
+  /* 年度切换 */
+  .year-tabs{display:flex;gap:8px;margin-bottom:16px}
+  .yt{padding:7px 15px;border-radius:999px;font-size:13px;font-weight:600;background:#fff;color:var(--muted);box-shadow:var(--shadow-soft);cursor:pointer;white-space:nowrap;flex:0 0 auto}
+  .yt.on{background:var(--primary);color:#fff;box-shadow:0 6px 14px rgba(37,99,235,.3)}
+  /* 区块标题（带强调条，层级清晰） */
+  .sec-t{font-size:15px;color:var(--ink);font-weight:700;margin:8px 2px 12px;display:flex;align-items:center;gap:9px}
+  .sec-t::before{content:"";width:4px;height:16px;border-radius:3px;background:var(--primary)}
+  .sec-t.alt{margin-top:24px}
+  .sec-t.alt::before{background:var(--muted-2)}
+  .sec-t .tag-live{margin-left:auto;font-size:11px;font-weight:600;color:var(--success);background:var(--success-bg);padding:2px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:5px}
+  .sec-t .tag-live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--success)}
+  /* 当前公示卡片（页面主体，重点强调） */
+  .pub-card{display:block;background:#fff;border:1px solid #e3e9f3;border-radius:20px;box-shadow:0 14px 32px rgba(30,64,175,.13);overflow:hidden;margin-bottom:10px;cursor:pointer}
+  .pub-top{background:linear-gradient(125deg,#2f6bff,#1e3a8a);padding:18px 18px 16px;color:#fff;position:relative;overflow:hidden}
+  .pub-top::after{content:"";position:absolute;right:-24px;top:-24px;width:120px;height:120px;background:radial-gradient(circle,rgba(255,255,255,.16),transparent 70%)}
+  .pub-status{display:inline-flex;align-items:center;gap:6px;background:rgba(16,185,129,.28);color:#d6ffe7;border:1px solid rgba(187,247,208,.45);font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:999px;position:relative;z-index:1}
+  .pub-status::before{content:"";width:6px;height:6px;border-radius:50%;background:#34d399}
+  .pub-name{font-size:17px;font-weight:700;line-height:1.5;margin-top:12px;position:relative;z-index:1}
+  .pub-tags{display:flex;gap:7px;margin-top:12px;position:relative;z-index:1;flex-wrap:wrap}
+  .pub-tags .t{font-size:11.5px;background:rgba(255,255,255,.18);padding:3px 10px;border-radius:7px}
+  /* 我的成绩：分数为主、排名/截止为辅，层级分明 */
+  .pub-mid{padding:15px 16px 4px;display:flex;gap:11px}
+  .pm-hero{flex:1.35;background:linear-gradient(135deg,#eef5ff,#dbeafe);border:1px solid #d6e4fb;border-radius:14px;padding:13px 15px;display:flex;flex-direction:column;justify-content:center}
+  .pm-hero .l{font-size:12px;color:var(--primary-700);font-weight:600}
+  .pm-hero .v{font-size:32px;font-weight:800;color:var(--primary);font-variant-numeric:tabular-nums;line-height:1;margin-top:6px;letter-spacing:-.02em}
+  .pm-hero .v small{font-size:13px;font-weight:600;color:var(--muted);margin-left:2px}
+  .pm-side{flex:1;display:flex;flex-direction:column;gap:9px}
+  .pm-s{flex:1;background:#f6f8fc;border-radius:12px;padding:9px 13px;display:flex;flex-direction:column;justify-content:center}
+  .pm-s .v{font-size:17px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+  .pm-s .l{font-size:11px;color:var(--muted);margin-top:1px}
+  /* 卡片底部：发布信息 + 主操作按钮 */
+  .pub-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px 16px}
+  .pub-foot .by{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .pub-foot .by i{flex:0 0 auto}
+  .pub-foot .go{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;color:#fff;background:var(--primary);padding:9px 15px;border-radius:11px;font-size:13px;font-weight:600;box-shadow:0 6px 14px rgba(37,99,235,.3)}
+  /* 历史公示 */
+  .hist{background:#fff;border-radius:18px;box-shadow:var(--shadow-soft);overflow:hidden}
+  .hi{display:flex;align-items:center;gap:13px;padding:15px 16px;border-bottom:1px solid var(--border);cursor:pointer}
+  .hi:last-child{border-bottom:none}
+  .hi .ic{width:42px;height:42px;border-radius:13px;background:#f1f5f9;color:var(--muted);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .hi .c{flex:1;min-width:0}
+  .hi .c .tt{font-size:13.5px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hi .c .dd{font-size:11.5px;color:var(--muted);margin-top:3px;display:flex;align-items:center;gap:6px}
+  .chip-end{font-size:10.5px;background:var(--warning-bg);color:var(--warning);padding:1px 7px;border-radius:5px;font-weight:600}
+  .hi .arrow{color:var(--muted-2)}
+  .tip{display:flex;gap:9px;align-items:flex-start;background:#fff;border-radius:14px;padding:13px 15px;margin-top:16px;box-shadow:var(--shadow-soft);font-size:12px;color:var(--muted);line-height:1.7}
+  .tip i{color:var(--primary);flex:0 0 auto;margin-top:1px}
+  @media (max-width:430px){.device{width:100%;border-radius:0;padding:0}.screen{border-radius:0;height:100vh}}
+</style>
+</head>
+<body>
+  <div class="device">
+    <div class="screen">
+      <div class="notch"></div>
+      <div class="navbar">
+        <div class="statusbar"><span>9:41</span><span class="r"><i data-lucide="signal" class="icon-sm"></i><i data-lucide="wifi" class="icon-sm"></i><i data-lucide="battery-full" class="icon-sm"></i></span></div>
+        <div class="navbar-in">
+          <a class="nav-back" href="home.html"><i data-lucide="chevron-left" class="icon"></i></a>
+          <div class="nav-title">成绩公示</div>
+        </div>
+      </div>
+
+      <div class="scroll">
+        <div class="year-tabs">
+          <span class="yt on">2024-2025</span>
+          <span class="yt">2023-2024</span>
+          <span class="yt">2022-2023</span>
+        </div>
+
+        <div class="sec-t">进行中的公示 <span class="tag-live">公示中</span></div>
+        <!-- 当前公示（本班所在公示表） -->
+        <a class="pub-card" href="publicity-detail.html">
+          <div class="pub-top">
+            <span class="pub-status">公示中 · 剩余 5 天</span>
+            <div class="pub-name">计算机科学与技术专业<br/>综合测评成绩公示</div>
+            <div class="pub-tags"><span class="t">计算机2025-01</span><span class="t">计算机2025-02</span><span class="t">共 88 人</span></div>
+          </div>
+          <div class="pub-mid">
+            <div class="pm-hero"><div class="l">我的总成绩</div><div class="v">92.46<small>分</small></div></div>
+            <div class="pm-side">
+              <div class="pm-s"><div class="v">1</div><div class="l">合并总排名</div></div>
+              <div class="pm-s"><div class="v">06-22</div><div class="l">公示截止</div></div>
+            </div>
+          </div>
+          <div class="pub-foot"><span class="by"><i data-lucide="user-round" class="icon-sm"></i> 辅导员陈雅琴发布</span><span class="go">查看完整名单 <i data-lucide="arrow-right" class="icon-sm"></i></span></div>
+        </a>
+
+        <div class="sec-t alt">历史公示</div>
+        <div class="hist">
+          <div class="hi">
+            <div class="ic"><i data-lucide="file-check-2" class="icon"></i></div>
+            <div class="c"><div class="tt">2023-2024学年综合测评成绩公示</div><div class="dd">计算机2024-01 · 我的排名 2 <span class="chip-end">已结束</span></div></div>
+            <i data-lucide="chevron-right" class="icon-sm arrow"></i>
+          </div>
+          <div class="hi">
+            <div class="ic"><i data-lucide="file-check-2" class="icon"></i></div>
+            <div class="c"><div class="tt">2022-2023学年综合测评成绩公示</div><div class="dd">计算机2023-01 · 我的排名 4 <span class="chip-end">已结束</span></div></div>
+            <i data-lucide="chevron-right" class="icon-sm arrow"></i>
+          </div>
+        </div>
+
+        <div class="tip">
+          <i data-lucide="shield-check" class="icon-sm"></i>
+          <div>公示名单由学院辅导员通过综合测评系统统一发布，成绩以本公示信息为准。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+<script>lucide.createIcons();</script>
+</body>
+</html>

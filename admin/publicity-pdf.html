@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>导出 PDF 预览 · 综合测评成绩公示</title>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<style>
+  :root{
+    --primary:#2563eb;--primary-700:#1d4ed8;--muted:#64748b;--border:#e7ecf3;
+    --ink:#1a1a1a;--line:#333;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#54637a;color:var(--ink);min-height:100vh;padding-bottom:40px}
+
+  /* 顶部工具条（打印时隐藏） */
+  .toolbar{position:sticky;top:0;z-index:50;background:#1e293b;color:#e2e8f0;height:56px;
+    display:flex;align-items:center;justify-content:space-between;padding:0 20px;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+  .toolbar .left{display:flex;align-items:center;gap:12px;font-size:14px}
+  .toolbar a.back{color:#cbd5e1;display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:13.5px}
+  .toolbar a.back:hover{color:#fff}
+  .toolbar .name{font-weight:600;color:#fff}
+  .toolbar .tag{font-size:12px;background:rgba(255,255,255,.12);padding:3px 10px;border-radius:999px;color:#cbd5e1}
+  .toolbar .right{display:flex;gap:10px}
+  .tbtn{height:36px;padding:0 15px;border-radius:8px;font-size:13.5px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:7px;border:1px solid transparent}
+  .tbtn-primary{background:var(--primary);color:#fff}.tbtn-primary:hover{background:var(--primary-700)}
+  .tbtn-ghost{background:rgba(255,255,255,.1);color:#e2e8f0;border-color:rgba(255,255,255,.18)}.tbtn-ghost:hover{background:rgba(255,255,255,.18)}
+  .icon-sm{width:15px;height:15px;stroke-width:2;display:block}
+
+  /* A4 纸张 */
+  .paper{width:794px;max-width:96vw;margin:26px auto;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.25);
+    padding:60px 64px;min-height:1123px;position:relative}
+  /* 红头/学校标识 */
+  .doc-org{text-align:center;color:#c0392b;font-family:"STZhongsong","SimSun",serif;font-weight:700;font-size:15px;letter-spacing:.05em}
+  .doc-redline{border:none;border-top:2.5px solid #c0392b;margin:10px 0 4px}
+  .doc-redline.thin{border-top:1px solid #c0392b;margin-top:2px}
+  .doc-no{text-align:center;color:var(--muted);font-size:12.5px;margin-top:10px}
+  .doc-title{text-align:center;font-family:"STZhongsong","SimSun",serif;font-weight:700;font-size:26px;
+    color:#1a1a1a;line-height:1.5;margin:30px 0 8px;letter-spacing:.02em}
+  .doc-subtitle{text-align:center;color:#444;font-size:14px;margin-bottom:24px}
+  .doc-meta{display:flex;justify-content:center;gap:28px;color:#555;font-size:12.5px;margin-bottom:22px;flex-wrap:wrap}
+  .doc-body{font-family:"FangSong","STFangsong","SimSun",serif;font-size:15px;line-height:1.9;color:#222;text-indent:2em;margin-bottom:18px;text-align:justify}
+
+  /* 成绩表 */
+  table{width:100%;border-collapse:collapse;font-size:11.5px;margin:8px 0 18px}
+  th,td{border:1px solid var(--line);padding:6px 4px;text-align:center;white-space:nowrap}
+  thead th{background:#f0f2f5;font-weight:700;font-size:11px}
+  td.name{font-weight:600}
+  td.total{font-weight:700;color:#1a1a1a}
+  .num{font-variant-numeric:tabular-nums}
+  tbody tr:nth-child(even){background:#fafbfc}
+
+  /* 落款 */
+  .sign{margin-top:30px;text-align:right;font-family:"FangSong","STFangsong","SimSun",serif;font-size:15px;line-height:2;color:#222;padding-right:6px}
+  .sign .stamp{display:inline-block;position:relative}
+  .stamp-mark{position:absolute;right:-6px;top:-30px;width:96px;height:96px;border:2px solid #c0392b;border-radius:50%;
+    color:#c0392b;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:700;
+    transform:rotate(-12deg);opacity:.82;line-height:1.4;font-family:"SimSun",serif}
+  .foot-note{margin-top:34px;border-top:1px dashed #bbb;padding-top:12px;color:#666;font-size:11.5px;line-height:1.8}
+  .foot-note b{color:#444}
+  .pager{text-align:center;color:#999;font-size:11px;margin-top:30px}
+
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff;padding:0}
+    .toolbar{display:none}
+    .paper{width:auto;max-width:none;margin:0;box-shadow:none;padding:0;min-height:auto}
+    .stamp-mark{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+  @media (max-width:840px){.paper{padding:34px 24px}}
+</style>
+</head>
+<body>
+  <!-- 工具条 -->
+  <div class="toolbar">
+    <div class="left">
+      <a class="back" href="publicity-detail.html"><i data-lucide="arrow-left" class="icon-sm"></i> 返回详情</a>
+      <span class="name">PDF 导出预览</span>
+      <span class="tag">A4 · 公示文件</span>
+    </div>
+    <div class="right">
+      <button class="tbtn tbtn-ghost" onclick="window.print()"><i data-lucide="printer" class="icon-sm"></i> 打印</button>
+      <button class="tbtn tbtn-primary" onclick="window.print()"><i data-lucide="download" class="icon-sm"></i> 下载 PDF</button>
+    </div>
+  </div>
+
+  <!-- A4 公示文件 -->
+  <div class="paper">
+    <div class="doc-org">浙 江 慧 学 大 学 · 计 算 机 学 院</div>
+    <hr class="doc-redline" />
+    <hr class="doc-redline thin" />
+    <div class="doc-no">公示编号：JSJ-ZHCP-2025-001</div>
+
+    <div class="doc-title">计算机科学与技术专业<br/>2024-2025学年综合测评成绩公示</div>
+    <div class="doc-subtitle">（计算机2025-01班、计算机2025-02班 合并公示）</div>
+
+    <div class="doc-meta">
+      <span>公示批次：2024-2025本科生综合测评</span>
+      <span>公示期：2026年6月15日 — 6月22日</span>
+      <span>公示人数：88人</span>
+    </div>
+
+    <p class="doc-body">根据《学生综合素质测评实施办法》，经班级测评小组评定、班导师审核、辅导员审核及学院学生工作办公室审批，现将我院计算机科学与技术专业2024-2025学年本科生综合测评成绩予以公示，名单及成绩如下：</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>名次</th><th>姓名</th><th>学号</th><th>班级</th>
+          <th>德美劳<br/>素质分</th><th>智育<br/>素质分</th><th>体育<br/>素质分</th><th>综合<br/>素质加分</th><th>综合测评<br/>总成绩</th>
+        </tr>
+      </thead>
+      <tbody id="tb"></tbody>
+    </table>
+
+    <p class="doc-body">如对上述测评结果有异议，请于公示期内通过书面形式向学院学生工作办公室反映。逾期未提出异议的，视为对公示结果无异议。联系人：陈老师；联系电话：0571-8888XXXX；办公地点：信息楼A301。</p>
+
+    <div class="sign">
+      <div class="stamp">
+        计算机学院学生工作办公室
+        <span class="stamp-mark">计算机学院<br/>学工办公示专用章</span>
+      </div>
+      <div>二〇二六年六月十五日</div>
+    </div>
+
+    <div class="foot-note">
+      <b>说明：</b>1. 本公示由辅导员通过「慧学工·学生综合测评」系统自定义公示功能生成；2. 综合测评总成绩按德美劳素质分、智育素质分、体育素质分加权并计入综合素质加分核算；3. 名次为本公示表合并后统一排名。
+    </div>
+    <div class="pager">— 第 1 页 / 共 4 页 —</div>
+  </div>
+
+<script>
+  // 字段：[名次, 姓名, 学号, 班级, 德美劳素质分, 智育素质分, 体育素质分, 综合素质加分, 综合测评总成绩]
+  const rows=[
+    [1,'张明轩','20251301','计算机2025-01',91.0,93.5,90.0,2.0,92.46],
+    [2,'林晓彤','20251351','计算机2025-02',90.0,92.8,91.0,1.6,91.62],
+    [3,'李思源','20251302','计算机2025-01',90.0,91.5,88.0,1.4,90.88],
+    [4,'黄俊杰','20251352','计算机2025-02',88.0,91.0,89.0,1.2,89.95],
+    [5,'王雨欣','20251303','计算机2025-01',89.0,90.2,87.0,1.0,89.52],
+    [6,'徐梦洁','20251353','计算机2025-02',88.0,89.6,89.0,0.8,88.83],
+    [7,'陈嘉豪','20251304','计算机2025-01',87.0,89.0,90.0,1.2,88.17],
+    [8,'吴泽宇','20251354','计算机2025-02',86.0,88.4,88.0,0.6,87.42],
+    [9,'郭欣怡','20251305','计算机2025-01',88.0,87.2,85.0,0.4,86.95],
+    [10,'何雨桐','20251355','计算机2025-02',86.0,87.6,87.0,0.5,86.61],
+    [11,'马天磊','20251306','计算机2025-01',86.0,86.8,88.0,0.3,86.04],
+    [12,'罗诗琪','20251356','计算机2025-02',85.0,86.0,86.0,0.2,85.33],
+  ];
+  document.getElementById('tb').innerHTML=rows.map(r=>`<tr>
+    <td class="num">${r[0]}</td><td class="name">${r[1]}</td><td class="num">${r[2]}</td><td>${r[3]}</td>
+    <td class="num">${r[4].toFixed(1)}</td><td class="num">${r[5].toFixed(1)}</td><td class="num">${r[6].toFixed(1)}</td>
+    <td class="num">+${r[7].toFixed(1)}</td><td class="num total">${r[8].toFixed(2)}</td></tr>`).join('');
+  lucide.createIcons();
+</script>
+</body>
+</html>
